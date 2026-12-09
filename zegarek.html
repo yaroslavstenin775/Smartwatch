@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f9">
+  <title>Smartwatch — zegarek i kroki</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --blue: #08a9e3;
+      --blue-soft: #087ba8;
+      --ink: #17191f;
+      --muted: #8d929c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% 43%, #fff 0%, #fff 36%, transparent 70%),
+        #f6f7f9;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 20px 30px;
+    }
+
+    .watch {
+      position: relative;
+      width: min(390px, 82vw);
+      aspect-ratio: 390 / 680;
+      container-type: inline-size;
+      isolation: isolate;
+      filter: drop-shadow(0 26px 26px rgba(22, 27, 38, .16));
+    }
+
+    .shape-defs {
+      position: absolute;
+      width: 0;
+      height: 0;
+      overflow: hidden;
+    }
+
+    .strap {
+      position: absolute;
+      z-index: -1;
+      left: 8%;
+      width: 84%;
+      overflow: hidden;
+      background: linear-gradient(90deg, #282b33 0%, #41444d 17%, #50535c 49%, #3d4049 83%, #242730 100%);
+      box-shadow: inset 9px 0 15px rgba(255,255,255,.035), inset -10px 0 16px rgba(0,0,0,.2);
+    }
+
+    .strap-top {
+      top: 0;
+      height: 29%;
+      clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+      clip-path: url(#strap-top-shape);
+    }
+
+    .strap-bottom {
+      bottom: 0;
+      left: 8%;
+      width: 84%;
+      height: 29%;
+      clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%);
+      clip-path: url(#strap-bottom-shape);
+    }
+
+    .case {
+      position: absolute;
+      top: 17.5%;
+      left: 0;
+      width: 100%;
+      height: 65%;
+      padding: 4.2%;
+      border: 2px solid #22252c;
+      border-radius: 25% / 17%;
+      background: linear-gradient(135deg, #62656e 0%, #20232a 16%, #090a0d 34%, #292c34 75%, #555861 100%);
+      box-shadow:
+        inset 2px 2px 3px rgba(255,255,255,.52),
+        inset -3px -4px 8px rgba(0,0,0,.95),
+        0 0 0 2px #111318,
+        0 0 0 5px #3a3d45,
+        0 5px 7px rgba(0,0,0,.42);
+    }
+
+    .case::before {
+      content: "";
+      position: absolute;
+      top: 2.2%;
+      left: 14%;
+      width: 72%;
+      height: 5%;
+      border-radius: 50%;
+      border-top: 2px solid rgba(255,255,255,.27);
+      filter: blur(.5px);
+      pointer-events: none;
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border: 1px solid #101115;
+      border-radius: 22% / 15%;
+      background: #020304;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.025);
+      color: var(--blue);
+    }
+
+    .date {
+      margin-top: 11%;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
+      font-size: clamp(12px, 3.45vw, 17px);
+      font-size: clamp(14px, 5cqw, 20px);
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: .025em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .time {
+      width: 100%;
+      margin-top: 2.5%;
+      padding-block: .13em;
+      text-align: center;
+      font-family: "SF Compact Rounded", "SF Pro Rounded", "Arial Narrow", ui-rounded, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: clamp(76px, 22vw, 123px);
+      font-size: clamp(86px, 42cqw, 164px);
+      font-stretch: ultra-condensed;
+      font-weight: 200;
+      line-height: .98;
+      letter-spacing: -.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transform: translateX(-.09em) scaleX(.68) scaleY(1.25);
+      transform-origin: center;
+    }
+
+    .complications {
+      width: 83%;
+      margin-top: auto;
+      margin-bottom: 8%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      gap: 5%;
+    }
+
+    .complication {
+      width: 100%;
+      aspect-ratio: 1;
+      max-width: 82px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(8,169,227,.38);
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 35%, rgba(3,43,59,.55), rgba(0,10,15,.55) 70%);
+    }
+
+    .runner svg { width: 53%; height: 53%; }
+    .activity svg { width: 87%; height: 87%; overflow: visible; }
+
+    .ring-track {
+      fill: none;
+      stroke: #073348;
+      stroke-width: 5;
+    }
+
+    .ring {
+      fill: none;
+      stroke-width: 5;
+      stroke-linecap: round;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    .ring-one { stroke: #08b8e9; stroke-dasharray: 95 120; }
+    .ring-two { stroke: #0788bd; stroke-dasharray: 81 120; }
+    .ring-three { stroke: #075d80; stroke-dasharray: 67 120; }
+
+    .steps {
+      align-content: center;
+      gap: 1px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .steps-value {
+      display: block;
+      max-width: 100%;
+      overflow: hidden;
+      color: #16b9ed;
+      font-size: clamp(11px, 3vw, 16px);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      line-height: 1.1;
+    }
+
+    .steps-label {
+      color: #0c8ab8;
+      font-size: clamp(7px, 1.7vw, 9px);
+      font-weight: 700;
+      letter-spacing: .08em;
+      line-height: 1.2;
+      text-transform: uppercase;
+    }
+
+    .crown {
+      position: absolute;
+      z-index: 2;
+      top: 34%;
+      right: -4.7%;
+      width: 6.5%;
+      height: 14%;
+      border: 1px solid #050505;
+      border-radius: 40% 50% 50% 40%;
+      background: #030303;
+      box-shadow: 2px 1px 3px rgba(0,0,0,.7);
+    }
+
+    .side-button {
+      position: absolute;
+      z-index: 1;
+      top: 54%;
+      right: -1.7%;
+      width: 2.4%;
+      height: 9%;
+      border-radius: 0 4px 4px 0;
+      background: linear-gradient(90deg, #242730, #53565e, #1d2027);
+      box-shadow: 2px 1px 3px rgba(0,0,0,.5);
+    }
+
+    @media (max-height: 720px) and (min-width: 560px) {
+      .page { padding-top: 20px; padding-bottom: 18px; }
+      .watch { width: min(340px, 72vh); }
+    }
+
+    @media (max-width: 380px) {
+      .page { padding-inline: 14px; }
+      .watch { width: min(350px, 88vw); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="watch" aria-label="Smartwatch pokazujący aktualny czas, datę i symulowaną liczbę kroków">
+      <svg class="shape-defs" aria-hidden="true" focusable="false">
+        <defs>
+          <clipPath id="strap-top-shape" clipPathUnits="objectBoundingBox">
+            <path d="M .18 0 H .82 C .87 0 .88 .05 .88 .12 C .88 .40 .94 .75 1 1 H 0 C .06 .75 .12 .40 .12 .12 C .12 .05 .13 0 .18 0 Z"/>
+          </clipPath>
+          <clipPath id="strap-bottom-shape" clipPathUnits="objectBoundingBox">
+            <path d="M 0 0 H 1 C .94 .25 .88 .60 .88 .88 C .88 .95 .87 1 .82 1 H .18 C .13 1 .12 .95 .12 .88 C .12 .60 .06 .25 0 0 Z"/>
+          </clipPath>
+        </defs>
+      </svg>
+      <div class="strap strap-top" aria-hidden="true"></div>
+      <div class="strap strap-bottom" aria-hidden="true"></div>
+      <div class="side-button" aria-hidden="true"></div>
+      <div class="crown" aria-hidden="true"></div>
+
+      <div class="case">
+        <div class="screen">
+          <div class="date" id="date">—</div>
+          <div class="time" id="time" aria-label="Aktualna godzina">00:00</div>
+
+          <div class="complications">
+            <div class="complication runner" aria-label="Aktywność">
+              <svg viewBox="0 0 24 24" role="img" aria-hidden="true">
+                <path d="M13.5 5.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm4 4.5-2.1-.6-1.1-2.1c-.6-1.2-1.8-1.8-3.1-1.8-.4 0-.8.1-1.2.2L5 7.2v4.3h2V8.7l3.3-.9-1.6 8.3-4.9 5.5 1.5 1.3 5.2-5.8.9-4.4 2.1 2.3v6h2v-7.4l-2.3-2.7.6-2.9 1.1 2.1c.3.6.8 1 1.5 1.2l2.4.7.6-1.9Z" fill="#0daee0"/>
+              </svg>
+            </div>
+
+            <div class="complication activity" aria-label="Pierścienie aktywności">
+              <svg viewBox="0 0 48 48" aria-hidden="true">
+                <circle class="ring-track" cx="24" cy="24" r="19"/>
+                <circle class="ring ring-one" cx="24" cy="24" r="19"/>
+                <circle class="ring-track" cx="24" cy="24" r="13"/>
+                <circle class="ring ring-two" cx="24" cy="24" r="13"/>
+                <circle class="ring-track" cx="24" cy="24" r="7"/>
+                <circle class="ring ring-three" cx="24" cy="24" r="7"/>
+                <circle cx="24" cy="5" r="2" fill="#24c5ef"/>
+              </svg>
+            </div>
+
+            <div class="complication steps" aria-label="Liczba kroków">
+              <span class="steps-value" id="steps">0</span>
+              <span class="steps-label">kroki</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const dateNode = document.querySelector('#date');
+    const timeNode = document.querySelector('#time');
+    const stepsNode = document.querySelector('#steps');
+    const formatSteps = (count) => count.toLocaleString('pl-PL');
+
+    function updateClock() {
+      const now = new Date();
+      dateNode.textContent = now
+        .toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })
+        .replace(/\./g, '')
+        .toLocaleUpperCase('pl-PL');
+
+      const time = new Intl.DateTimeFormat('pl-PL', {
+        hour: '2-digit',
+        minute: '2-digit',
+        hourCycle: 'h23'
+      }).formatToParts(now);
+      const hours = time.find((part) => part.type === 'hour').value;
+      const minutes = time.find((part) => part.type === 'minute').value;
+      timeNode.textContent = `${hours}:${minutes}`;
+    }
+
+    let steps = 0;
+    function updateSteps() {
+      steps += Math.floor(Math.random() * 8) + 1;
+      const formatted = formatSteps(steps);
+      stepsNode.textContent = formatted;
+      window.setTimeout(updateSteps, 2200 + Math.random() * 3000);
+    }
+
+    updateClock();
+    window.setInterval(updateClock, 1000);
+    window.setTimeout(updateSteps, 2400);
+  </script>
+</body>
+</html>
